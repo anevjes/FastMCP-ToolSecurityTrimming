@@ -104,7 +104,6 @@ Create an Azure Cache for Redis instance:
 
 ```bash
 git clone <your-repo>
-cd secure-mcp-server
 pip install -r requirements.txt
 ```
 
@@ -117,12 +116,32 @@ cp .env.example .env
 
 Required environment variables:
 ```bash
-AZURE_TENANT_ID=your-tenant-id
-AZURE_CLIENT_ID=your-client-id
-AZURE_CLIENT_SECRET=your-client-secret
-REDIS_HOST=your-redis-host.redis.cache.windows.net
-REDIS_PORT=6380
-REDIS_PASSWORD=your-redis-password
+# Azure AD Configuration
+AZURE_TENANT_ID=""
+AZURE_CLIENT_ID=""
+AZURE_CLIENT_SECRET=""
+
+
+# Redis Configuration
+REDIS_HOST="<host>.australiaeast.redis.azure.net"
+REDIS_PORT=10000
+REDIS_USE_AAD=false
+REDIS_USERNAME="default"
+REDIS_PASSWORD="optional-if-not-using-aad"
+
+REDIS_AAD_SCOPE="https://redis.azure.com/.default"
+REDIS_AUTH_MODE=auto
+REDIS_SSL=true
+REDIS_DECODE=true
+REDIS_USERNAME="default"
+
+# Server Configuration
+REDIRECT_URI=http://localhost:8000/auth/callback
+DEBUG=true
+
+# Optional: Custom port
+PORT=8000
+
 ```
 
 ### 3. Start the Server
@@ -133,7 +152,7 @@ python main.py
 
 The server will start on `http://localhost:8000` with these endpoints:
 - **Authentication**: `/auth/login`
-- **MCP Protocol**: `/mcp`
+- **MCP Protocol**: `/mcp` - on port 9000!!!
 - **Health Check**: `/health`
 
 ## Usage
@@ -162,7 +181,7 @@ async def example():
     print(f"Available tools: {[tool.name for tool in tools]}")
     
     # Call tools based on permissions
-    weather = await client.get_weather("New York")
+    weather = await client.get_weather("Perth")
     print(weather)
 
 asyncio.run(example())
@@ -283,7 +302,7 @@ mcp.add_middleware(AuthorizationMiddleware(auth_context, redis_token_store, debu
 - [Azure AD App Registration](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)
 - [Azure AD App Roles](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-app-roles-in-apps)
 - [MSAL Python](https://github.com/AzureAD/microsoft-authentication-library-for-python)
-- [Original Article](https://medium.com/@khansaima/securing-mcp-servers-with-azure-ad-and-jwt-based-role-authorization-d8c8aeadb7f5)
+
 
 ## License
 
