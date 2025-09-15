@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-dotenv
+redis
+azure-identity
+redis-entraid
+msal
+PyJWT
+requests
+fastmcp
