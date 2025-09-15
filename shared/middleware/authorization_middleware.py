@@ -9,9 +9,10 @@ import jwt
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_access_token, AccessToken
+from starlette.requests import Request
 # from fastmcp.server.types import Tool
 
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class AuthorizationMiddleware(Middleware):
@@ -52,35 +53,35 @@ class AuthorizationMiddleware(Middleware):
         self.user_id: Optional[str] = None
         self.oid: Optional[str] = None
     
-    # async def on_request(self, context: MiddlewareContext, call_next):
-    #     """
-    #     Process incoming requests and extract user context from JWT token.
+    async def on_request(self, context: MiddlewareContext, call_next):
+        """
+        Process incoming requests and extract user context from JWT token.
         
-    #     This runs for every request and populates user information for
-    #     subsequent middleware hooks.
-    #     """
-    #     try:
-    #         # Extract access token from request
-    #         access_token: AccessToken = get_access_token()
-    #         if not access_token or not access_token.token:
-    #             raise ToolError("No access token provided")
+        This runs for every request and populates user information for
+        subsequent middleware hooks.
+        """
+        try:
+            # Extract access token from request
+            access_token: AccessToken = get_access_token()
+            if not access_token or not access_token.token:
+                raise ToolError("No access token provided")
             
-    #         # Decode JWT token (without signature verification for claims extraction)
-    #         self.claims = jwt.decode(access_token.token, options={"verify_signature": False})
-    #         self.roles = self.claims.get('roles', [])
-    #         self.user_id = self.claims.get('upn')  # User Principal Name
-    #         self.oid = self.claims.get('oid')  # Object ID
+            # Decode JWT token (without signature verification for claims extraction)
+            self.claims = jwt.decode(access_token.token, options={"verify_signature": False})
+            self.roles = self.claims.get('roles', [])
+            self.user_id = self.claims.get('upn')  # User Principal Name
+            self.oid = self.claims.get('oid')  # Object ID
             
-    #         if self.debug:
-    #             print(f"User {self.user_id} authenticated with roles: {self.roles}")
+            if self.debug:
+                print(f"User {self.user_id} authenticated with roles: {self.roles}")
             
-    #         # Continue to next middleware/handler
-    #         return await call_next(context)
+            # Continue to next middleware/handler
+            return await call_next(context)
             
-    #     except Exception as e:
-    #         if self.debug:
-    #             print(f"Authentication failed: {str(e)}")
-    #         raise ToolError(f"Authentication failed: {str(e)}")
+        except Exception as e:
+            if self.debug:
+                print(f"Authentication failed: {str(e)}")
+            raise ToolError(f"Authentication failed: {str(e)}")
     
     async def on_list_tools(self, context: MiddlewareContext, call_next):
         """
@@ -136,7 +137,8 @@ class AuthorizationMiddleware(Middleware):
         This provides a second layer of security in case a tool call
         somehow bypasses the list_tools filtering.
         """
-        tool_name = context.request.params.get('name') if context.request.params else 'unknown'
+        # tool_name = context.request.params.get('name') if context.request.params else 'unknown'
+        tool_name = getattr(context.message, "name", "unknown")
         
         try:
             # Log tool usage for audit purposes

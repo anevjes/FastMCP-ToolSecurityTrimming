@@ -17,7 +17,7 @@ import inspect
 from shared.auth_context import AuthContext
 
 
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 

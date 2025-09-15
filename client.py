@@ -151,7 +151,6 @@ class SecureMCPClient:
         Returns:
             List of available tools
         """
-        print(self.client.__dict__)
         if not self.client:
             raise Exception("Client not authenticated")
         
@@ -210,11 +209,11 @@ async def demonstrate_read_access(client: SecureMCPClient):
     
     try:
         # Get weather (read access)
-        weather = await client.get_weather("New York")
+        weather = await client.get_weather("Perth")
         print(f"Weather: {weather}")
         
         # Get forecast (read access)
-        forecast = await client.get_forecast("New York", 5)
+        forecast = await client.get_forecast("Sarajevo", 5)
         print(f"Forecast: {forecast}")
         
     except Exception as e:
@@ -227,7 +226,7 @@ async def demonstrate_write_access(client: SecureMCPClient):
     
     try:
         # Set weather alert (write access)
-        alert = await client.set_weather_alert("New York", "temperature", "30°C")
+        alert = await client.set_weather_alert("Paris", "temperature", "30°C")
         print(f"Alert set: {alert}")
         
     except Exception as e:
